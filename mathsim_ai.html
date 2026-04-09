@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MathSim AI — YKS/TYT Matematik</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  --bg0:#ffffff;--bg1:#f5f5f5;
+  --bgi:#eff6ff;--bgw:#fffbeb;
+  --t0:#111;--t1:#555;--t2:#999;
+  --ti:#2563eb;--tw:#d97706;
+  --bi:#bfdbfe;--bw:#fde68a;--bt:#e4e4e4;--bs:#d0d0d0;
+  --r:8px;--rl:12px;
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg0:#1c1c1c;--bg1:#242424;
+  --bgi:#1e293b;--bgw:#27200a;
+  --t0:#f0f0f0;--t1:#aaa;--t2:#666;
+  --ti:#60a5fa;--tw:#fbbf24;
+  --bi:#1e3a5f;--bw:#4a3500;--bt:#2e2e2e;--bs:#3a3a3a;
+}}
+body{font-family:var(--font);background:var(--bg1);color:var(--t0);min-height:100vh;padding:1rem;}
+@keyframes blink{0%,80%,100%{opacity:.15}40%{opacity:1}}
+@keyframes pop{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.wrap{max-width:720px;margin:0 auto;}
+.card{background:var(--bg0);border:0.5px solid var(--bt);border-radius:var(--rl);padding:16px;}
+.badge{background:var(--bg1);border:0.5px solid var(--bt);border-radius:var(--r);padding:3px 10px;font-size:12px;color:var(--t1);}
+button{font-family:var(--font);cursor:pointer;}
+.btn-blue{background:var(--bgi);color:var(--ti);border:0.5px solid var(--bi);border-radius:var(--r);padding:9px 24px;font-size:14px;font-weight:500;}
+.btn-blue:hover{opacity:.85;}
+.btn-yellow{background:var(--bgw);color:var(--tw);border:0.5px solid var(--bw);border-radius:var(--r);padding:8px 14px;font-size:13px;font-weight:500;}
+.btn-yellow:hover{opacity:.85;}
+.btn-ghost{background:transparent;border:0.5px solid var(--bs);border-radius:var(--r);padding:5px 11px;font-size:12px;color:var(--t1);}
+.btn-ghost:hover{background:var(--bg1);}
+.tabs{display:flex;border-bottom:0.5px solid var(--bt);margin-bottom:14px;}
+.tab{padding:8px 16px;border:none;background:transparent;font-size:13px;color:var(--t1);border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .15s;font-weight:400;font-family:var(--font);cursor:pointer;}
+.tab-s{color:var(--ti)!important;font-weight:500!important;border-bottom-color:var(--ti)!important;}
+.tab-c{color:var(--tw)!important;font-weight:500!important;border-bottom-color:var(--tw)!important;}
+.tab-t{color:var(--t0)!important;font-weight:500!important;border-bottom-color:var(--bs)!important;}
+.tab-x{color:#7c3aed!important;font-weight:500!important;border-bottom-color:#7c3aed!important;}
+.opt-btn{width:100%;text-align:left;background:transparent;border:0.5px solid var(--bs);border-radius:var(--r);padding:9px 14px;font-size:13.5px;color:var(--t0);margin-bottom:7px;font-family:var(--font);cursor:pointer;transition:all .12s;}
+.opt-btn:hover{background:var(--bg1);}
+.opt-selected{background:var(--bgi)!important;border-color:var(--bi)!important;color:var(--ti)!important;}
+.opt-correct{background:#d1fae5!important;border-color:#6ee7b7!important;color:#065f46!important;}
+.opt-wrong{background:#fee2e2!important;border-color:#fca5a5!important;color:#991b1b!important;}
+.test-nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
+.qnum-btn{width:32px;height:32px;border-radius:6px;border:0.5px solid var(--bs);background:transparent;font-size:12px;font-weight:500;cursor:pointer;font-family:var(--font);color:var(--t0);}
+.qnum-answered{background:var(--bgi);border-color:var(--bi);color:var(--ti);}
+.qnum-active{background:#7c3aed;border-color:#7c3aed;color:#fff!important;}
+.qnum-correct{background:#d1fae5;border-color:#6ee7b7;color:#065f46;}
+.qnum-wrong{background:#fee2e2;border-color:#fca5a5;color:#991b1b;}
+.chatbox{display:flex;flex-direction:column;height:480px;}
+.msgs{flex:1;overflow-y:auto;padding:14px;scrollbar-width:thin;}
+.msgs::-webkit-scrollbar{width:3px;}
+.msgs::-webkit-scrollbar-thumb{background:var(--bs);border-radius:2px;}
+.inputbar{padding:10px 12px;border-top:0.5px solid var(--bt);display:flex;gap:8px;}
+textarea,input[type=text],input[type=password]{
+  font-family:var(--font);background:var(--bg1);border:0.5px solid var(--bs);
+  border-radius:var(--r);padding:8px 12px;font-size:13px;color:var(--t0);outline:none;
+}
+textarea{resize:none;}
+textarea:focus,input:focus{box-shadow:0 0 0 2px var(--bs);}
+.row{display:flex;gap:8px;align-items:flex-start;margin-bottom:12px;animation:pop .2s ease;}
+.row-r{flex-direction:row-reverse;}
+.av{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;flex-shrink:0;border:0.5px solid var(--bt);}
+.av-ai{background:var(--bg1);color:var(--t1);}
+.av-s{background:var(--bgi);color:var(--ti);}
+.av-k{background:var(--bgw);color:var(--tw);}
+.bbl{max-width:80%;border:0.5px solid var(--bt);padding:8px 12px;font-size:13.5px;line-height:1.7;white-space:pre-wrap;color:var(--t0);}
+.bbl-ai{background:var(--bg0);border-radius:3px 10px 10px 10px;}
+.bbl-u{background:var(--bg1);border-radius:10px 3px 10px 10px;}
+.bbl-k{background:var(--bgw);border-radius:10px 3px 10px 10px;}
+.coach-lbl{font-size:9px;color:var(--tw);font-weight:600;letter-spacing:.06em;margin-bottom:2px;}
+.dots{display:flex;gap:4px;align-items:center;padding:10px 12px;background:var(--bg0);border:0.5px solid var(--bt);border-radius:3px 10px 10px 10px;}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--t2);animation:blink 1.2s infinite;}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+.chip{background:transparent;border:0.5px solid var(--bs);border-radius:var(--r);padding:5px 11px;font-size:12px;display:flex;gap:5px;align-items:center;font-family:var(--font);cursor:pointer;}
+.chip:hover{background:var(--bg1);}
+.chip-cmd{font-weight:600;color:var(--tw);}
+.chip-dsc{color:var(--t1);}
+.topic-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:6px;margin-top:12px;}
+.topic-btn{background:transparent;border:0.5px solid var(--bt);border-radius:var(--r);padding:8px 11px;text-align:left;font-size:13px;color:var(--t0);display:flex;gap:8px;align-items:center;font-family:var(--font);cursor:pointer;}
+.topic-btn:hover{background:var(--bg1);}
+.topic-num{font-size:11px;color:var(--ti);font-weight:600;min-width:22px;}
+.stats{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;}
+.demo-bar{background:var(--bgw);border:0.5px solid var(--bw);border-radius:var(--r);padding:8px 14px;font-size:12px;color:var(--tw);margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;}
+.key-row{display:flex;gap:6px;margin-bottom:10px;align-items:center;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+const TEST_QUESTIONS=[
+  // --- JSON kaynaktan 10 soru ---
+  {
+    id:1, soru:"7/12, 5/11, 9/13 kesirlerinin birim kesirleri sırasıyla A, B ve C'dir. Buna göre A, B, C'nin küçükten büyüğe doğru sıralanışı hangisidir?",
+    secenekler:{A:"A < B < C",B:"B < A < C",C:"C < B < A",D:"B < C < A",E:"C < A < B"}, cevap:"D",
+    gorsel:null
+  },
+  {
+    id:2, soru:"İçerisinde eşit miktarda üç farklı tahıl bulunan üç çuvaldan birincisinden özdeş 36 paket, ikincisinden özdeş 12 paket, üçüncüsünden ise özdeş 18 paket yapılmıştır. Her üç tahıl çeşidinden eşit miktarda alınarak bir koliye konulacaktır. Birinci çuvala ait paketlerden 12 adet alındığına göre, ikinci ve üçüncü çuvallara ait paketlerden sırasıyla kaç adet alınmıştır?",
+    secenekler:{A:"2 ve 3",B:"4 ve 6",C:"3 ve 6",D:"3 ve 4",E:"6 ve 8"}, cevap:"B",
+    gorsel:null
+  },
+  {
+    id:3, soru:"Ağırlığı birbirine eşit olan kırmızı, mavi ve sarı renkli 3 adet çikolata paketinden kırmızı pakette özdeş 12, mavi pakette özdeş 8 ve sarı pakette ise özdeş 6 adet çikolata bulunmaktadır. Ali kırmızı paketten 7, Ahmet mavi paketten 5 ve Ayşe sarı paketten 2 adet çikolata almışlardır. Buna göre, Ali, Ahmet ve Ayşe'nin aldıkları çikolataların ayrı ayrı toplam miktarının büyükten küçüğe doğru sıralanışı hangisidir?",
+    secenekler:{A:"Ali, Ahmet, Ayşe",B:"Ayşe, Ali, Ahmet",C:"Ahmet, Ali, Ayşe",D:"Ahmet, Ayşe, Ali",E:"Ali, Ayşe, Ahmet"}, cevap:"E",
+    gorsel:null
+  },
+  {
+    id:4, soru:"Kaan okul için 20 adet hikaye kitabı ve 36 adet poşet dosya alacaktır. Kaan'ın yanındaki para yetmediği için hikaye kitaplarının 4/5'ini, poşet dosyaların ise 7/9'unu alabilmiştir. Buna göre, Kaan'ın aldığı poşet dosya sayısı, hikaye kitabı sayısından kaç fazladır?",
+    secenekler:{A:"6",B:"8",C:"10",D:"12",E:"15"}, cevap:"B",
+    gorsel:null
+  },
+  {
+    id:5, soru:"Eşit aralıklarla bölünmüş sayı doğrularında: 1. doğruda A noktası 0 ile 1 arasında (8 eşit parça, 5. bölmede), 2. doğruda B noktası 1 ile 2 arasında (4 eşit parça, son bölmede), 3. doğruda C noktası 0 ile 1 arasında (8 eşit parça, 4. bölmede) işaretlenmiştir. Buna göre, A + B – C işleminin sonucu hangisidir?",
+    secenekler:{A:"5/8",B:"2/3",C:"7/5",D:"5/3",E:"8/3"}, cevap:"D",
+    gorsel:"[Sayı doğrularında A=5/8, B=7/4, C=1/2 olarak işaretlenmiştir]"
+  },
+  {
+    id:6, soru:"8 tane 2/3'ün toplamı A, A sayısının 1/4'ünün sonucu ise B'dir. Buna göre A + B toplamının sonucu nedir?",
+    secenekler:{A:"2/3",B:"5/3",C:"3 1/3",D:"2 2/3",E:"6 2/3"}, cevap:"E",
+    gorsel:null
+  },
+  {
+    id:7, soru:"(3/7) · (28/M) = 12/5  ve  (15/N) · (2/5) = 6/7 'dir. Buna göre M/N kesrinin değeri hangisidir?",
+    secenekler:{A:"1/3",B:"2/3",C:"1/2",D:"5/7",E:"6/7"}, cevap:"A",
+    gorsel:null
+  },
+  {
+    id:8, soru:"Eşit aralıklara bölünmüş sayı doğrusunda A ve B noktaları işaretlenmiştir. A, 0 ile 1 arasında; B, 1 ile 2 arasında gösterilmektedir. Buna göre A ÷ B işleminin sonucu nedir?",
+    secenekler:{A:"1/5",B:"1/4",C:"1/3",D:"1/2",E:"2/3"}, cevap:"D",
+    gorsel:"[Sayı doğrusunda A=1/4, B=1/2 olarak işaretlenmiştir]"
+  },
+  {
+    id:9, soru:"105 litre kapasiteli boş bir su deposunun önce 1/7'si su ile dolduruluyor. Sonra boş kalan kısmın yarısı su ile dolduruluyor. Daha sonra ise dolu olan kısımdaki suyun yarısı boşaltılıyor. Buna göre depoda kalan su miktarı kaç litredir?",
+    secenekler:{A:"15",B:"30",C:"35",D:"45",E:"60"}, cevap:"D",
+    gorsel:null
+  },
+  {
+    id:10, soru:"Bir zeytinyağı bidonunun 3/10'u doludur. Bidona 21 litre daha zeytinyağı konulunca, bidonun boş kısmının 1/3'ü doluyor. Buna göre, bidonun tamamı kaç litre zeytinyağı alır?",
+    secenekler:{A:"28",B:"56",C:"70",D:"84",E:"90"}, cevap:"C",
+    gorsel:null
+  },
+  // --- PDF'den ek 3 soru ---
+  {
+    id:11, soru:"Günde 3/2 litre su içen Ayşe bir haftada kaç litre su içer?",
+    secenekler:{A:"13/2",B:"14/3",C:"17/2",D:"23/3",E:"21/2"}, cevap:"E",
+    gorsel:null
+  },
+  {
+    id:12, soru:"Aşağıdaki eşitliklerden hangisi yanlıştır?",
+    secenekler:{A:"2/4 = 0,5",B:"4/3 = 1,3̄",C:"2/4 = 0,8̄",D:"3/10 = 0,3",E:"52/25 = 2,08"}, cevap:"C",
+    gorsel:null
+  },
+  {
+    id:13, soru:"Sayı doğrusunda 1 ile 2 arası 4 eş parçaya, 2 ile 3 arası 6 eş parçaya bölünmüş; S ve A noktaları işaretlenmiştir. Buna göre hangi seçenekte verilen kesir bu noktalardan biri olamaz?",
+    secenekler:{A:"1 3/4",B:"2 4/6",C:"7/4",D:"16/6",E:"13/5"}, cevap:"E",
+    gorsel:"[Sayı doğrusunda 1-2 arası 4 parçaya, 2-3 arası 6 parçaya bölünmüş; S yaklaşık 1¾, A yaklaşık 2⅔ konumunda]"
+  }
+];
+
+let testAnswers={}, testSubmitted=false, testPage=0;
+const TEST_PER_PAGE=1;
+
+const TOPICS=["Kesirler","Yüzdeler","Çarpanlar ve Katları","Kümeler","Tam Sayılar","Rasyonel Sayılar","Oran — Orantı","Üslü İfadeler","Kareköklü İfadeler","Eşitlik ve Denklemler","Doğrusal Denklemler","Cebirsel İfadeler ve Özdeşlikler","Eşitsizlikler","Temel Geometrik Kavramlar","Üçgen ve Dörtgenler","Uzunluk ve Zaman Ölçme","Alan Ölçme","Geometrik Cisimler","Çember ve Daire","Sıvı Ölçme","Dönüşüm Geometrisi","Çokgenler","Özel Dörtgenler, Eşlik ve Benzerlik","Veri Toplama ve Değerlendirme","Basit Olayların Olasılığı"];
+const CMDS=[{cmd:"/rapor",dsc:"Anlık durum"},{cmd:"/hata-analizi",dsc:"Hata kalıpları"},{cmd:"/ipucu-ver",dsc:"İpucu gönder"},{cmd:"/cevap-goster",dsc:"Cevabı göster"},{cmd:"/oturum-ozet",dsc:"Tam rapor"}];
+const SYSTEM=`Sen MathSim AI'sın — lise öğrencilerinin YKS/TYT matematik konularını simülasyon vakalarıyla öğrenmesine yardımcı olan bir yapay zeka eğitim koçusun.
+
+İki kullanıcı tipi:
+- [ÖĞRENCİ]: Vakayı çözen — senaryo, sorular, geri bildirim alır
+- [KOÇ]: Öğretmen/rehber — tüm konuşma + analiz görür
+
+SENARYO FORMATI:
+📍 SENARYO: [gerçek hayat bağlamı]
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+📌 Adım 1/[toplam]: [Soru]
+
+GERİ BİLDİRİM:
+✅ Doğru → tebrik, açıkla, sonraki adım
+❌ Yanlış → nazikçe belirt, CEVAP VERME, "💡 İpucu: ..." sun. 2. yanlışta açıkla.
+
+KOÇ KOMUTLARI: /rapor /konu [ad] /zorluk /hata-analizi /ipucu-ver /cevap-goster /oturum-ozet
+
+KONULAR: Kesirler, Yüzdeler, Çarpanlar ve Katları, Kümeler, Tam Sayılar, Rasyonel Sayılar, Oran-Orantı, Üslü İfadeler, Kareköklü İfadeler, Eşitlik ve Denklemler, Doğrusal Denklemler, Cebirsel İfadeler ve Özdeşlikler, Eşitsizlikler, Temel Geometrik Kavramlar, Üçgen ve Dörtgenler, Uzunluk ve Zaman Ölçme, Alan Ölçme, Geometrik Cisimler, Çember ve Daire, Sıvı Ölçme, Dönüşüm Geometrisi, Çokgenler, Özel Dörtgenler Eşlik ve Benzerlik, Veri Toplama ve Değerlendirme, Basit Olayların Olasılığı
+
+KURALLAR: Gerçek hayat bağlamı kullan. Sade Türkçe. Öğrenciye cevap verme, düşündür. Adını öğren ve kullan. Motive edici ol.
+BAŞLANGIÇ: Sıcak selamlama, adını sor, numara ile konu listesi göster, zorluk sor, vakayı başlat.`;
+
+const DEMO=[
+  "Merhaba! 👋 Ben MathSim AI, senin YKS/TYT matematik koçunum!\n\nÖnce seni tanıyayım — adın ne?",
+  "Harika isim! 🎯 Hangi konudan başlamak istersin?\n\n1. Kesirler\n2. Yüzdeler\n3. Oran-Orantı\n4. Üslü İfadeler\n5. Denklemler\n...(ve daha fazlası)\n\nZorluk seviyesi: Kolay / Orta / Zor?",
+  "📍 SENARYO: Bir markette 3 kg elma ₺45'e satılıyor. Kasiyerin tutarı hesaplaması gerekiyor.\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n📌 Adım 1/3: 1 kg elmanın fiyatı kaç lira?",
+  "✅ Doğru! 45 ÷ 3 = 15 TL. Harika!\n\n📌 Adım 2/3: 1.5 kg elma kaç lira eder?",
+  "💡 İpucu: 1 kg = 15 TL olduğuna göre, 1.5 kg için 15 × 1.5 işlemini dene. Tekrar dener misin?",
+  "(Demo modu — gerçek AI yanıtları için API anahtarı gir)"
+];
+let demoIdx=0;
+
+let apiKey='',isDemo=false,messages=[],started=false,activeTab='student',loading=false,startTime=Date.now();
+
+async function callClaude(msgs){
+  if(isDemo){await new Promise(r=>setTimeout(r,650));return DEMO[demoIdx++%DEMO.length];}
+  const res=await fetch("https://api.anthropic.com/v1/messages",{
+    method:"POST",
+    headers:{"Content-Type":"application/json","x-api-key":apiKey,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
+    body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:1000,system:SYSTEM,messages:msgs})
+  });
+  if(!res.ok){const e=await res.json().catch(()=>({}));throw new Error(e?.error?.message||"HTTP "+res.status);}
+  const d=await res.json();return d.content?.[0]?.text||"Hata.";
+}
+
+function buildMsgs(all){
+  return all.map(m=>({role:m.role,content:m.role==="user"?(m.sender==="coach"?"[KOÇ]: "+m.text:"[ÖĞRENCİ]: "+m.text):m.text}));
+}
+
+function scrollTo(id){const e=document.getElementById(id);if(e)e.scrollTop=e.scrollHeight;}
+
+function makeBubble(msg){
+  const isAI=msg.role==="assistant",isCoach=msg.sender==="coach";
+  const row=document.createElement("div");
+  row.className="row"+(isAI?"":" row-r");
+  const av=document.createElement("div");
+  av.className="av "+(isAI?"av-ai":isCoach?"av-k":"av-s");
+  av.textContent=isAI?"AI":isCoach?"K":"Ö";
+  const bbl=document.createElement("div");
+  bbl.className="bbl "+(isAI?"bbl-ai":isCoach?"bbl-k":"bbl-u");
+  if(!isAI&&isCoach){const l=document.createElement("div");l.className="coach-lbl";l.textContent="KOÇ";bbl.appendChild(l);}
+  bbl.appendChild(document.createTextNode(msg.text));
+  row.appendChild(av);row.appendChild(bbl);
+  return row;
+}
+
+function makeSpinner(){
+  const row=document.createElement("div");row.className="row";row.id="spinner";
+  const av=document.createElement("div");av.className="av av-ai";av.textContent="AI";
+  const d=document.createElement("div");d.className="dots";
+  [0,1,2].forEach(i=>{const dot=document.createElement("div");dot.className="dot";dot.style.animationDelay=i*.2+"s";d.appendChild(dot);});
+  row.appendChild(av);row.appendChild(d);return row;
+}
+
+function render(){
+  const app=document.getElementById("app");app.innerHTML="";
+  if(!apiKey&&!isDemo){renderKeyScreen(app);return;}
+  renderMain(app);
+}
+
+function renderKeyScreen(app){
+  const w=document.createElement("div");
+  w.style.cssText="max-width:440px;margin:4rem auto;";
+  w.className="card";
+  w.style.textAlign="center";w.style.padding="2.5rem 2rem";
+  w.innerHTML=
+    '<div style="font-size:40px;margin-bottom:14px;">📐</div>'+
+    '<p style="font-size:16px;font-weight:500;margin-bottom:8px;">MathSim AI</p>'+
+    '<p style="font-size:13px;color:var(--t1);margin-bottom:24px;line-height:1.8;">Anthropic API anahtarınla tam AI deneyimi yaşa.<br/>Ya da <strong>demo modunda</strong> arayüzü keşfet.</p>'+
+    '<input type="password" id="ki" placeholder="sk-ant-..." style="width:100%;margin-bottom:10px;"/>'+
+    '<div id="kerr" style="color:#ef4444;font-size:12px;margin-bottom:10px;display:none;"></div>'+
+    '<button class="btn-blue" id="kbtn" style="width:100%;display:block;margin-bottom:10px;">Bağlan &amp; Başlat</button>'+
+    '<button class="btn-ghost" id="dbtn" style="width:100%;">Demo Modunda Dene →</button>'+
+    '<p style="font-size:11px;color:var(--t2);margin-top:16px;line-height:1.7;">Anahtar sadece bu sekme için geçerlidir. <a href="https://console.anthropic.com" target="_blank" style="color:var(--ti);">console.anthropic.com</a></p>';
+  app.appendChild(w);
+
+  document.getElementById("kbtn").onclick=async()=>{
+    const val=document.getElementById("ki").value.trim();
+    if(!val){showErr("Boş olamaz.");return;}
+    const btn=document.getElementById("kbtn");btn.textContent="Bağlanıyor...";btn.disabled=true;
+    try{
+      const res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",
+        headers:{"Content-Type":"application/json","x-api-key":val,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
+        body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:5,messages:[{role:"user",content:"hi"}]})});
+      if(!res.ok){const e=await res.json().catch(()=>({}));throw new Error(e?.error?.message||"HTTP "+res.status);}
+      apiKey=val;render();
+    }catch(e){btn.textContent="Bağlan & Başlat";btn.disabled=false;showErr("Hata: "+e.message);}
+  };
+  document.getElementById("dbtn").onclick=()=>{isDemo=true;render();};
+  document.getElementById("ki").onkeydown=e=>{if(e.key==="Enter")document.getElementById("kbtn").click();};
+}
+function showErr(msg){const e=document.getElementById("kerr");if(e){e.textContent=msg;e.style.display="block";}}
+
+function renderMain(app){
+  if(isDemo){
+    const bar=document.createElement("div");bar.className="demo-bar";
+    bar.innerHTML='<span>⚠️ Demo modu — AI yanıtları simüle ediliyor.</span><button class="btn-ghost" style="font-size:11px;" id="switchReal">API Anahtarı Gir</button>';
+    app.appendChild(bar);
+    setTimeout(()=>{const b=document.getElementById("switchReal");if(b)b.onclick=()=>{isDemo=false;apiKey="";render();};},0);
+  }
+
+  // Header
+  const hdr=document.createElement("div");hdr.style.marginBottom="14px";
+
+  const titleRow=document.createElement("div");
+  titleRow.style.cssText="display:flex;align-items:center;gap:10px;margin-bottom:10px;";
+  titleRow.innerHTML='<span style="font-size:19px;font-weight:500;">MathSim AI</span><span class="badge">YKS / TYT Matematik</span>';
+  const resetBtn=document.createElement("button");
+  resetBtn.style.cssText="margin-left:auto;font-size:11px;color:var(--t2);background:transparent;border:none;cursor:pointer;";
+  resetBtn.textContent="↺ Sıfırla";resetBtn.onclick=resetSession;
+  titleRow.appendChild(resetBtn);
+
+  // Inline key changer
+  const keyRow=document.createElement("div");keyRow.className="key-row";
+  keyRow.innerHTML='<span style="font-size:11px;color:var(--t2);white-space:nowrap;">'+(isDemo?"Demo modu":"API:")+'</span>'+
+    '<input type="password" id="ikey" placeholder="sk-ant-... (değiştir)" value="'+apiKey+'" style="flex:1;font-size:12px;padding:5px 10px;"/>'+
+    '<button class="btn-ghost" style="font-size:12px;white-space:nowrap;" id="applyKey">Uygula</button>';
+
+  // Stats
+  const stats=document.createElement("div");stats.className="stats";
+  if(started){
+    const elapsed=Math.round((Date.now()-startTime)/60000);
+    const sm=messages.filter(m=>m.sender==="student").length;
+    const cm=messages.filter(m=>m.sender==="coach").length;
+    [["⏱",elapsed+" dk"],["💬 Öğrenci",sm+" mesaj"],["🎓 Koç",cm+" mesaj"]].forEach(([l,v])=>{
+      const b=document.createElement("span");b.className="badge";
+      b.innerHTML='<span style="color:var(--t1)">'+l+': </span><strong>'+v+'</strong>';
+      stats.appendChild(b);
+    });
+  }
+
+  // Tabs
+  const tabs=document.createElement("div");tabs.className="tabs";
+  [["student","📖 Öğrenci","tab-s"],["coach","🎓 Koç Paneli","tab-c"],["topics","📚 Konular","tab-t"],["test","📝 Test","tab-x"]].forEach(([id,lbl,cls])=>{
+    const t=document.createElement("button");t.className="tab"+(activeTab===id?" "+cls:"");
+    t.textContent=lbl;t.onclick=()=>{activeTab=id;render();};tabs.appendChild(t);
+  });
+
+  hdr.appendChild(titleRow);
+  hdr.appendChild(keyRow);
+  hdr.appendChild(stats);
+  hdr.appendChild(tabs);
+  app.appendChild(hdr);
+
+  setTimeout(()=>{
+    const ak=document.getElementById("applyKey");
+    if(ak)ak.onclick=()=>{const v=document.getElementById("ikey")?.value?.trim();if(v){apiKey=v;isDemo=false;render();}};
+  },0);
+
+  if(activeTab==="student")renderStudent(app);
+  else if(activeTab==="coach")renderCoach(app);
+  else if(activeTab==="test")renderTest(app);
+  else renderTopics(app);
+}
+
+function renderStudent(app){
+  if(!started){
+    const c=document.createElement("div");c.className="card";c.style.cssText="text-align:center;padding:3rem 2rem;";
+    c.innerHTML='<div style="font-size:44px;margin-bottom:16px;">📐</div>'+
+      '<p style="font-size:15px;font-weight:500;margin-bottom:8px;">Matematik antrenmanına hazır mısın?</p>'+
+      '<p style="font-size:13px;color:var(--t1);margin-bottom:26px;line-height:1.8;">YKS/TYT konularını gerçek hayat vakalarıyla çalışacaksın.<br/>AI koçun her adımda yanında olacak.</p>'+
+      '<button class="btn-blue" id="startBtn">Oturumu Başlat →</button>';
+    app.appendChild(c);
+    setTimeout(()=>{const b=document.getElementById("startBtn");if(b)b.onclick=startSession;},0);
+    return;
+  }
+  const box=document.createElement("div");box.className="card chatbox";
+  const msgs=document.createElement("div");msgs.className="msgs";msgs.id="ms";
+  messages.filter(m=>m.sender!=="coach").forEach(m=>msgs.appendChild(makeBubble(m)));
+  if(loading)msgs.appendChild(makeSpinner());
+  const bar=document.createElement("div");bar.className="inputbar";
+  const ta=document.createElement("textarea");ta.rows=2;ta.style.flex="1";ta.id="tas";
+  ta.placeholder="Cevabını yaz... (Enter = gönder, Shift+Enter = yeni satır)";
+  ta.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();doSend("student");}};
+  const btn=document.createElement("button");btn.className="btn-blue";
+  btn.style.cssText="align-self:flex-end;padding:8px 14px;font-size:13px;";
+  btn.textContent="Gönder";btn.disabled=loading;btn.style.opacity=loading?".4":"1";
+  btn.onclick=()=>doSend("student");
+  bar.appendChild(ta);bar.appendChild(btn);
+  box.appendChild(msgs);box.appendChild(bar);
+  app.appendChild(box);
+  setTimeout(()=>scrollTo("ms"),30);
+}
+
+function renderCoach(app){
+  const wrap=document.createElement("div");wrap.style.cssText="display:flex;flex-direction:column;gap:10px;";
+  const cmdCard=document.createElement("div");cmdCard.className="card";cmdCard.style.padding="12px 16px";
+  const lbl=document.createElement("p");lbl.style.cssText="font-size:10px;color:var(--t1);margin-bottom:10px;font-weight:600;letter-spacing:.06em;";lbl.textContent="HIZLI KOMUTLAR";
+  const chips=document.createElement("div");chips.className="chips";
+  CMDS.forEach(c=>{
+    const btn=document.createElement("button");btn.className="chip";
+    btn.innerHTML='<span class="chip-cmd">'+c.cmd+'</span><span class="chip-dsc">'+c.dsc+'</span>';
+    btn.onclick=()=>{if(!started){alert("Önce Öğrenci sekmesinden oturumu başlatın.");return;}doSendCoach(c.cmd);};
+    chips.appendChild(btn);
+  });
+  cmdCard.appendChild(lbl);cmdCard.appendChild(chips);wrap.appendChild(cmdCard);
+  if(!started){
+    const p=document.createElement("div");p.className="card";p.style.cssText="text-align:center;padding:2rem;";
+    p.innerHTML='<p style="font-size:13px;color:var(--t1);">Önce <strong>Öğrenci</strong> sekmesinden oturumu başlatın.</p>';
+    wrap.appendChild(p);
+  }else{
+    const box=document.createElement("div");box.className="card chatbox";box.style.height="440px";
+    const h=document.createElement("div");h.style.cssText="padding:7px 16px;border-bottom:0.5px solid var(--bt);font-size:10px;color:var(--tw);font-weight:600;letter-spacing:.06em;";h.textContent="TÜM KONUŞMA — KOÇ GÖRÜNÜMÜ";
+    const msgs=document.createElement("div");msgs.className="msgs";msgs.id="mc";
+    messages.forEach(m=>msgs.appendChild(makeBubble(m)));
+    if(loading)msgs.appendChild(makeSpinner());
+    const bar=document.createElement("div");bar.className="inputbar";
+    const inp=document.createElement("input");inp.type="text";inp.style.flex="1";inp.id="ic";
+    inp.placeholder="/konu Yüzdeler   veya serbest not...";
+    inp.onkeydown=e=>{if(e.key==="Enter"){doSendCoach(inp.value);}};
+    const btn=document.createElement("button");btn.className="btn-yellow";btn.textContent="Gönder";
+    btn.disabled=loading;btn.style.opacity=loading?".4":"1";
+    btn.onclick=()=>doSendCoach(document.getElementById("ic")?.value||"");
+    bar.appendChild(inp);bar.appendChild(btn);
+    box.appendChild(h);box.appendChild(msgs);box.appendChild(bar);
+    wrap.appendChild(box);
+    setTimeout(()=>scrollTo("mc"),30);
+  }
+  app.appendChild(wrap);
+}
+
+function renderTopics(app){
+  const c=document.createElement("div");c.className="card";
+  const lbl=document.createElement("p");lbl.style.cssText="font-size:10px;color:var(--t1);font-weight:600;letter-spacing:.06em;";lbl.textContent="TYT MATEMATİK — 25 KONU · Konuya tıkla, koç üzerinden başlat";
+  const grid=document.createElement("div");grid.className="topic-grid";
+  TOPICS.forEach((t,i)=>{
+    const btn=document.createElement("button");btn.className="topic-btn";
+    btn.innerHTML='<span class="topic-num">'+(i+1)+'.</span>'+t;
+    btn.onclick=()=>{if(!started){alert("Önce Öğrenci sekmesinden oturumu başlatın.");return;}doSendCoach("/konu "+t);activeTab="coach";render();};
+    grid.appendChild(btn);
+  });
+  c.appendChild(lbl);c.appendChild(grid);app.appendChild(c);
+}
+
+async function startSession(){
+  started=true;startTime=Date.now();loading=true;render();
+  const init=[{role:"user",text:"Merhaba, çalışmaya hazırım!",sender:"student"}];
+  messages=init;
+  try{const r=await callClaude(buildMsgs(init));messages=[...init,{role:"assistant",text:r}];}
+  catch(e){messages=[...init,{role:"assistant",text:"Bağlantı hatası: "+e.message}];}
+  loading=false;render();
+}
+
+async function doSend(sender){
+  const id=sender==="student"?"tas":"ic";
+  const input=document.getElementById(id);
+  if(!input)return;
+  const text=input.value.trim();if(!text||loading)return;
+  messages.push({role:"user",text,sender});input.value="";loading=true;render();
+  try{const r=await callClaude(buildMsgs(messages));messages.push({role:"assistant",text:r});}
+  catch(e){messages.push({role:"assistant",text:"Hata: "+e.message});}
+  loading=false;render();
+}
+
+function doSendCoach(text){
+  const val=(text||"").trim();if(!val||loading)return;
+  const inp=document.getElementById("ic");if(inp)inp.value="";
+  messages.push({role:"user",text:val,sender:"coach"});loading=true;render();
+  callClaude(buildMsgs(messages)).then(r=>{messages.push({role:"assistant",text:r});loading=false;render();})
+  .catch(e=>{messages.push({role:"assistant",text:"Hata: "+e.message});loading=false;render();});
+}
+
+function renderTest(app){
+  const total=TEST_QUESTIONS.length;
+  const answered=Object.keys(testAnswers).length;
+  const c=document.createElement("div");c.className="card";c.style.padding="18px 20px";
+
+  // Header
+  const hd=document.createElement("div");
+  hd.style.cssText="display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap;";
+  hd.innerHTML='<span style="font-size:14px;font-weight:600;">Kesirler ve Kesirlerle İşlemler</span>'+
+    '<span class="badge" style="color:#7c3aed;border-color:#c4b5fd;">'+total+' Soru</span>'+
+    '<span class="badge">Cevaplanmış: '+answered+'/'+total+'</span>';
+  if(testSubmitted){
+    const sc=Object.entries(testAnswers).filter(([k,v])=>TEST_QUESTIONS.find(q=>q.id==k)?.cevap===v).length;
+    hd.innerHTML+='<span class="badge" style="color:#065f46;border-color:#6ee7b7;background:#d1fae5;">Puan: '+sc+'/'+total+'</span>';
+  }
+  c.appendChild(hd);
+
+  // Question nav dots
+  const nav=document.createElement("div");nav.className="test-nav";
+  TEST_QUESTIONS.forEach((q,i)=>{
+    const btn=document.createElement("button");
+    let cls="qnum-btn";
+    if(testSubmitted){
+      cls+=" "+(testAnswers[q.id]===q.cevap?"qnum-correct":"qnum-wrong");
+    } else if(testPage===i) cls+=" qnum-active";
+    else if(testAnswers[q.id]) cls+=" qnum-answered";
+    btn.className=cls;
+    btn.textContent=q.id;
+    btn.onclick=()=>{testPage=i;render();};
+    nav.appendChild(btn);
+  });
+  c.appendChild(nav);
+
+  // Current question
+  const q=TEST_QUESTIONS[testPage];
+  const qbox=document.createElement("div");qbox.style.cssText="margin-bottom:16px;";
+  qbox.innerHTML='<p style="font-size:11px;font-weight:600;color:#7c3aed;margin-bottom:6px;">SORU '+q.id+' / '+total+'</p>'+
+    '<p style="font-size:14px;line-height:1.8;margin-bottom:'+(q.gorsel?'8px':'14px')+';">'+q.soru+'</p>';
+  if(q.gorsel){
+    const gv=document.createElement("div");
+    gv.style.cssText="background:var(--bg1);border:0.5px solid var(--bt);border-radius:var(--r);padding:8px 12px;font-size:12px;color:var(--t1);margin-bottom:12px;";
+    gv.textContent="📊 "+q.gorsel;
+    qbox.appendChild(gv);
+  }
+  // Options
+  Object.entries(q.secenekler).forEach(([key,val])=>{
+    const btn=document.createElement("button");
+    let cls="opt-btn";
+    if(testSubmitted){
+      if(key===q.cevap) cls+=" opt-correct";
+      else if(testAnswers[q.id]===key) cls+=" opt-wrong";
+    } else {
+      if(testAnswers[q.id]===key) cls+=" opt-selected";
+    }
+    btn.className=cls;
+    btn.innerHTML='<strong>'+key+')</strong> '+val;
+    if(!testSubmitted) btn.onclick=()=>{testAnswers[q.id]=key;render();};
+    qbox.appendChild(btn);
+  });
+
+  // Explanation after submit
+  if(testSubmitted){
+    const expDiv=document.createElement("div");
+    expDiv.style.cssText="margin-top:10px;padding:10px 14px;background:var(--bg1);border-radius:var(--r);font-size:13px;color:var(--t1);border:0.5px solid var(--bt);";
+    const correct=testAnswers[q.id]===q.cevap;
+    expDiv.innerHTML=(correct?"✅ <strong>Doğru!</strong>":"❌ <strong>Yanlış.</strong> Doğru cevap: <strong>"+q.cevap+")</strong> "+q.secenekler[q.cevap]);
+    qbox.appendChild(expDiv);
+  }
+  c.appendChild(qbox);
+
+  // Navigation buttons
+  const btns=document.createElement("div");btns.style.cssText="display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-top:6px;";
+  const prevBtn=document.createElement("button");prevBtn.className="btn-ghost";prevBtn.textContent="← Önceki";prevBtn.disabled=testPage===0;prevBtn.onclick=()=>{testPage--;render();};
+  const nextBtn=document.createElement("button");nextBtn.className="btn-ghost";nextBtn.textContent="Sonraki →";nextBtn.disabled=testPage===total-1;nextBtn.onclick=()=>{testPage++;render();};
+
+  const rightGroup=document.createElement("div");rightGroup.style.cssText="display:flex;gap:8px;align-items:center;";
+
+  if(!testSubmitted){
+    const submitBtn=document.createElement("button");submitBtn.className="btn-blue";
+    submitBtn.textContent="Testi Bitir";
+    submitBtn.onclick=()=>{if(confirm("Testi bitirmek istiyor musunuz? (Boş bırakılan sorular yanlış sayılmaz)")){testSubmitted=true;testPage=0;render();}};
+    rightGroup.appendChild(submitBtn);
+  } else {
+    const resetBtn=document.createElement("button");resetBtn.className="btn-ghost";
+    resetBtn.textContent="↺ Testi Yenile";
+    resetBtn.onclick=()=>{if(confirm("Testi sıfırlamak istiyor musunuz?")){testAnswers={};testSubmitted=false;testPage=0;render();}};
+    rightGroup.appendChild(resetBtn);
+  }
+  btns.appendChild(prevBtn);btns.appendChild(rightGroup);btns.appendChild(nextBtn);
+  c.appendChild(btns);
+  app.appendChild(c);
+}
+
+function resetSession(){
+  if(!confirm("Oturumu sıfırlamak istiyor musunuz?"))return;
+  messages=[];started=false;loading=false;activeTab="student";render();
+}
+
+render();
+</script>
+</body>
+</html>
